@@ -151,12 +151,21 @@ describe('StampCalculator - addPicked', () => {
   it('adds a picked stamp with custom qty', async () => {
     const { user } = setup();
     const valueInput = screen.getByPlaceholderText(/value.*0\.17/i);
-    const qtyInput = screen.getByPlaceholderText(/qty/i);
+    const qtyInput = screen.getByPlaceholderText(/quantity/i);
     await user.clear(qtyInput);
     await user.type(qtyInput, '3');
     await user.type(valueInput, '0.20');
     await user.click(screen.getByRole('button', { name: /^add$/i }));
     expect(screen.getByText(/subtotal:\s*\$0\.60/i)).toBeInTheDocument(); // line total: 0.20 x 3
+  });
+
+  it('leaves the qty field empty when cleared, so a new number has no leading 0', async () => {
+    const { user } = setup();
+    const qtyInput = screen.getByPlaceholderText(/quantity/i) as HTMLInputElement;
+    await user.clear(qtyInput);
+    expect(qtyInput.value).toBe('');
+    await user.type(qtyInput, '3');
+    expect(qtyInput.value).toBe('3');
   });
 
   it('merges count when the same value is added again', async () => {
@@ -239,6 +248,36 @@ describe('StampCalculator - updatePickedCount', () => {
     const pickedRow = pickedQtyInput.closest('div');
     expect(pickedRow).not.toBeNull();
     expect(within(pickedRow as HTMLElement).getByText(/=\s*\$0\.40/)).toBeInTheDocument();
+  });
+
+  it('keeps the stamp while its qty is cleared and retyped', async () => {
+    const { user } = setup();
+    await user.type(screen.getByPlaceholderText(/value.*0\.17/i), '0.20');
+    await user.click(screen.getByRole('button', { name: /^add$/i }));
+
+    const pickedQtyInput = screen.getAllByRole('spinbutton').find(
+      (el) => (el as HTMLInputElement).value === '1' && !(el as HTMLInputElement).placeholder,
+    ) as HTMLInputElement;
+    await user.clear(pickedQtyInput);
+    expect(pickedQtyInput).toBeInTheDocument();
+    expect(pickedQtyInput.value).toBe('');
+    await user.type(pickedQtyInput, '3');
+    expect(pickedQtyInput.value).toBe('3');
+    expect(screen.getByText(/subtotal:\s*\$0\.60/i)).toBeInTheDocument();
+  });
+
+  it('restores the previous qty when the field is left empty', async () => {
+    const { user } = setup();
+    await user.type(screen.getByPlaceholderText(/value.*0\.17/i), '0.20');
+    await user.click(screen.getByRole('button', { name: /^add$/i }));
+
+    const pickedQtyInput = screen.getAllByRole('spinbutton').find(
+      (el) => (el as HTMLInputElement).value === '1' && !(el as HTMLInputElement).placeholder,
+    ) as HTMLInputElement;
+    await user.clear(pickedQtyInput);
+    await user.tab();
+    expect(pickedQtyInput.value).toBe('1');
+    expect(screen.getByText(/subtotal:\s*\$0\.20/i)).toBeInTheDocument();
   });
 
   it('removes the stamp when qty is set to 0', async () => {
