@@ -151,7 +151,7 @@ describe('StampCalculator - addPicked', () => {
   it('adds a picked stamp with custom qty', async () => {
     const { user } = setup();
     const valueInput = screen.getByPlaceholderText(/value.*0\.17/i);
-    const qtyInput = screen.getByPlaceholderText(/qty/i);
+    const qtyInput = screen.getByPlaceholderText(/quantity/i);
     await user.clear(qtyInput);
     await user.type(qtyInput, '3');
     await user.type(valueInput, '0.20');
@@ -161,7 +161,7 @@ describe('StampCalculator - addPicked', () => {
 
   it('leaves the qty field empty when cleared, so a new number has no leading 0', async () => {
     const { user } = setup();
-    const qtyInput = screen.getByPlaceholderText(/qty/i) as HTMLInputElement;
+    const qtyInput = screen.getByPlaceholderText(/quantity/i) as HTMLInputElement;
     await user.clear(qtyInput);
     expect(qtyInput.value).toBe('');
     await user.type(qtyInput, '3');
