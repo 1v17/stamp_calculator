@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { DEFAULT_STAMPS, fmt, solve } from "./solve";
+import { QtyInput } from "./QtyInput";
 import { StampChip } from "./StampChip";
 import type { PickedStamp, Result } from "./types";
 import s from "./StampCalculator.module.css";
@@ -12,7 +13,7 @@ export default function StampCalculator(): JSX.Element {
   const [error, setError] = useState<string>("");
   const [picked, setPicked] = useState<PickedStamp[]>([]);
   const [pickVal, setPickVal] = useState<string>("");
-  const [pickCount, setPickCount] = useState<number>(1);
+  const [pickCount, setPickCount] = useState<string>("1");
 
   const addStamp = (): void => {
     const v = Math.round(parseFloat(stampAddVal) * 100);
@@ -45,7 +46,7 @@ export default function StampCalculator(): JSX.Element {
   const addPicked = (): void => {
     const v = Math.round(parseFloat(pickVal) * 100);
     if (isNaN(v) || v <= 0) return;
-    const cnt = Math.trunc(pickCount);
+    const cnt = Math.trunc(Number(pickCount));
     if (isNaN(cnt) || cnt <= 0) return;
     setPicked(prev => {
       const existing = prev.find(p => p.value === v);
@@ -53,7 +54,7 @@ export default function StampCalculator(): JSX.Element {
       return [...prev, { value: v, count: cnt }];
     });
     setPickVal("");
-    setPickCount(1);
+    setPickCount("1");
     setResult(null);
   };
 
@@ -132,8 +133,8 @@ export default function StampCalculator(): JSX.Element {
             className={s.input} style={{ flex: 2 }}
           />
           <input
-            type="number" value={pickCount} onChange={e => setPickCount(+e.target.value)}
-            placeholder="Qty" min={1}
+            type="number" value={pickCount} onChange={e => setPickCount(e.target.value)}
+            placeholder="Quantity" min={1}
             className={s.input} style={{ flex: 1 }}
           />
           <button onClick={addPicked} className={s.addBtn}>Add</button>
@@ -147,15 +148,7 @@ export default function StampCalculator(): JSX.Element {
                 <div key={p.value} className={s.pickedItem}>
                   <span className={s.pickedValue}>{fmt(p.value)}</span>
                   <span className={s.pickedSep}>×</span>
-                  <input
-                    type="number" value={p.count} min={1}
-                    onChange={e => {
-                      const raw = e.target.value;
-                      const nextCount = Math.trunc(Number(raw));
-                      updatePickedCount(p.value, isNaN(nextCount) ? 0 : nextCount);
-                    }}
-                    className={s.qtyInput}
-                  />
+                  <QtyInput count={p.count} onCommit={cnt => updatePickedCount(p.value, cnt)} />
                   <span className={s.pickedLineTotal}>= {fmt(p.value * p.count)}</span>
                   <button onClick={() => removePicked(p.value)} className={s.removeBtn}>×</button>
                 </div>
